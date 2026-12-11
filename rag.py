@@ -1,3 +1,4 @@
+from langchain_community import vectorstores
 from langchain_core.outputs import chat_result
 import os
 from dotenv import load_dotenv
@@ -19,7 +20,7 @@ def pdf_loader():
 
     path = input("Paste the path of pdf: ").strip().strip('"')
 
-    if not os.path.exists:
+    if not os.path.exists(path):
         raise ValueError("Invalid path")
 
     loader = PyPDFLoader(path)
@@ -36,8 +37,8 @@ def pdf_loader():
         chunks = splitter.split_documents(doc)
         print(f"Length of chunks : {len(chunks)}")
 
-    except:
-        raise ValueError("Error while loading documents")
+    except Exception as e:
+        raise ValueError(f"Error while loading documents: {e}") from e
 
     return chunks
 
@@ -58,15 +59,14 @@ def get_vectorstore():
             collection_name="document"
         )
     except Exception as e:
-        raise ValueError("While Error Creating vectorstore")
+        raise ValueError(f"Error while creating vectorstore: {e}") from e
 
     return vectorstore
 
 
-def retriever(query):
+def retriever(vectorstore , query):
     
-    vectorstore = get_vectorstore()
-    retriever = vectorstore.as_retriever(
+    mmr_retriever = vectorstore.as_retriever(
         search_type = "mmr",
         search_kwargs = {
             "k" : 3,
@@ -75,21 +75,31 @@ def retriever(query):
         }
     )
 
-    result = retriever.invoke(query)
+    result = mmr_retriever.invoke(query)
     
-    return retriever
+    return result
+
+
+
+
+
 
 
 if __name__ == "__main__":
-    
-    query =  input("Ask you questions about document : ")
-    results = retriever(query)
-    answer = []
-    for doc in results:
-        context = "".join(doc.page_content)
-        answer.append(context)
-    
-    print(answer)
+
+    vectorstore = get_vectorstore()
+
+    while True:
+        query =  input("Ask you questions about document : ")
+
+        if query == "exit":
+            break
+
+        results = retriever(vectorstore, query)
+        context = ["".join(doc.page_content for doc in results)]
+        
+        
+        print(context)
 
         
 

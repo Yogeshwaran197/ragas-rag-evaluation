@@ -41,5 +41,32 @@ def pdf_loader():
     return chunks
 
 
+def get_vectorstore():
+
+    chunks = pdf_loader()
+    embeddings = HuggingFaceEmbeddings(
+        model_name = "BAAI/bge-m3"
+    )
+    persist_directory = "chroma_db"
+
+    try:
+        vectorstore = Chroma.from_documents(
+            documents=chunks,
+            embedding=embeddings,
+            persist_directory=persist_directory,
+            collection_name="document"
+        )
+    except Exception as e:
+        raise ValueError("While Error Creating vectorstore")
+
+    return vectorstore
+
+
+
+
+
+
+
+
 
 

@@ -68,8 +68,9 @@ def get_vectorstore():
     return vectorstore
 
 
-def retriever(vectorstore , query):
+def retriever(query):
     
+    vectorstore = get_vectorstore()
     mmr_retriever = vectorstore.as_retriever(
         search_type = "mmr",
         search_kwargs = {
@@ -97,28 +98,22 @@ prompt = ChatPromptTemplate.from_messages([
     ("human", "{question}"),
 ])
 
-def generator():
+def generator(query):
 
     vectorstore = get_vectorstore()
 
-    while True:
-        query = input("Ask your questions about document (type 'exit' to quit): ").strip()
-
-        if query == "exit":
-            break
-
-        results = retriever(vectorstore, query)
-        context = "\n\n".join(doc.page_content for doc in results)  
+    results = retriever(query)
+    context = "\n\n".join(doc.page_content for doc in results)  
     
-        messages = prompt.format_messages(
-            context = context,
-            question = query
-        )
+    messages = prompt.format_messages(
+        context = context,
+        question = query
+    )
 
-        response = llm.invoke(messages).content
-        print(response)
+    response = llm.invoke(messages).content
+    print(response)
 
-    return response
+    return response, context
 
 
 if __name__ == "__main__":

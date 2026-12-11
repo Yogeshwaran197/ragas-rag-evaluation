@@ -14,6 +14,7 @@ from ragas.embeddings import LangchainEmbeddingsWrapper
 from pydantic import BaseModel, Field
 from langchain_core.prompts import ChatPromptTemplate
 from rag import pdf_loader
+from rag import retriever , generator
 from ragas import evaluate
 
 load_dotenv()
@@ -71,6 +72,25 @@ def questions_reference():
     references = result.references
 
     return questions, references
+
+
+def evaulate_dataset():
+
+    questions, references  = questions_reference()
+    rows = []
+
+    for question, reference in zip(questions, references):
+        answer, context = generator(questions)
+
+        rows.append({
+            "user_input" : question,
+            "reterieved_contexts" : context,
+            "response": answer,
+            "reference": reference
+    })
+
+    return rows
+
 
 
 

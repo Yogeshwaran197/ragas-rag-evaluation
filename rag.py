@@ -1,3 +1,4 @@
+from langchain_core.outputs import chat_result
 import os
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
@@ -62,7 +63,35 @@ def get_vectorstore():
     return vectorstore
 
 
+def retriever(query):
+    
+    vectorstore = get_vectorstore()
+    retriever = vectorstore.as_retriever(
+        search_type = "mmr",
+        search_kwargs = {
+            "k" : 3,
+            "fetch_k" : 7,
+            "lambda_mult" : 0.5
+        }
+    )
 
+    result = retriever.invoke(query)
+    
+    return retriever
+
+
+if __name__ == "__main__":
+    
+    query =  input("Ask you questions about document : ")
+    results = retriever(query)
+    answer = []
+    for doc in results:
+        context = "".join(doc.page_content)
+        answer.append(context)
+    
+    print(answer)
+
+        
 
 
 

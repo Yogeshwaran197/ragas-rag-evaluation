@@ -1,0 +1,12 @@
+ragas
+langchain
+langchain-core
+langchain-groq
+langchain-huggingface
+langchain-community
+langgraph
+langsmith
+guardrails-ai
+datasets
+pandas
+python-dotenv

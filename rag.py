@@ -8,6 +8,8 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_groq import ChatGroq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
+from langchain_core.prompts import ChatPromptTemplate
+
 
 load_dotenv()
 
@@ -80,12 +82,20 @@ def retriever(vectorstore , query):
     return result
 
 
+llm = ChatGroq(
+    model = "qwen/qwen3.8-27b",
+    temperature=0
+)
 
+prompt = ChatPromptTemplate.from_messages([
+    ("system",
+     "Answer the question using ONLY the context below. "
+     "If the answer is not in the context, say: \"I don't know based on the provided document.\"\n\n"
+     "Context:\n{context}"),
+    ("human", "{question}"),
+])
 
-
-
-
-if __name__ == "__main__":
+def generator():
 
     vectorstore = get_vectorstore()
 
@@ -96,12 +106,33 @@ if __name__ == "__main__":
             break
 
         results = retriever(vectorstore, query)
-        context = ["".join(doc.page_content for doc in results)]
-        
-        
+        context = ["\n\n".join(doc.page_content for doc in results)]  
         print(context)
+    
+        messages = prompt.format_messages(
+            context = context,
+            query = query
+        )
+
+        response = llm.invoke(messages).content
+        print(response)
+
+    return response
+
+
+if __name__ == "__main__":
+    print(generator())
+
+
+    
+
+    
 
         
+
+
+
+
 
 
 

@@ -31,6 +31,8 @@ def pdf_loader():
         doc = loader.load()
         print(f"Length of page : {len(doc)}")
 
+        excerpts = "".join(d.page_content for d in doc)
+
         splitter = RecursiveCharacterTextSplitter(
             chunk_size = 800,
             chunk_overlap = 150
@@ -42,7 +44,7 @@ def pdf_loader():
     except Exception as e:
         raise ValueError(f"Error while loading documents: {e}") from e
 
-    return chunks
+    return chunks, excerpts
 
 
 def get_vectorstore():

@@ -14,6 +14,32 @@ if not GROQ_API_KEY:
     raise ValueError("INVALID API KEY")
 
 
+def pdf_loader():
+
+    path = input("Paste the path of pdf: ").strip().strip('"')
+
+    if not os.path.exists:
+        raise ValueError("Invalid path")
+
+    loader = PyPDFLoader(path)
+
+    try:
+        doc = loader.load()
+        print(f"Length of page : {len(doc)}")
+
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size = 200,
+            chunk_overlap = 50
+        )
+
+        chunks = splitter.split_documents(doc)
+        print(f"Length of chunks : {len(chunks)}")
+
+    except:
+        raise ValueError("Error while loading documents")
+
+    return chunks
+
 
 
 

@@ -32,8 +32,8 @@ def pdf_loader():
         print(f"Length of page : {len(doc)}")
 
         splitter = RecursiveCharacterTextSplitter(
-            chunk_size = 200,
-            chunk_overlap = 50
+            chunk_size = 800,
+            chunk_overlap = 150
         )
 
         chunks = splitter.split_documents(doc)
@@ -71,8 +71,8 @@ def retriever(vectorstore , query):
     mmr_retriever = vectorstore.as_retriever(
         search_type = "mmr",
         search_kwargs = {
-            "k" : 3,
-            "fetch_k" : 7,
+            "k" : 4,
+            "fetch_k" : 20,
             "lambda_mult" : 0.5
         }
     )
@@ -100,18 +100,17 @@ def generator():
     vectorstore = get_vectorstore()
 
     while True:
-        query =  input("Ask you questions about document : ")
+        query = input("Ask your questions about document (type 'exit' to quit): ").strip()
 
         if query == "exit":
             break
 
         results = retriever(vectorstore, query)
-        context = ["\n\n".join(doc.page_content for doc in results)]  
-        print(context)
+        context = "\n\n".join(doc.page_content for doc in results)  
     
         messages = prompt.format_messages(
             context = context,
-            query = query
+            question = query
         )
 
         response = llm.invoke(messages).content
